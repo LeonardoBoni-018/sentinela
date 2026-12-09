@@ -16,6 +16,7 @@ from sentinela.prices.mercadolivre import MercadoLivreClient
 from sentinela.prices.service import PriceService
 from sentinela.sensors.monitor import SensorMonitor
 from sentinela.storage.db import Repository
+from sentinela.tv.webos import WebOsTv
 
 log = logging.getLogger("sentinela")
 
@@ -34,7 +35,10 @@ async def run(settings: Settings) -> None:
     async with httpx.AsyncClient(timeout=20, headers={"User-Agent": "sentinela/0.1"}) as http:
         prices = PriceService(repo, MercadoLivreClient(http, settings.meli_access_token))
         sensors = SensorMonitor(repo)
-        handler = CommandHandler(repo, prices, settings.telegram_allowed_chat_ids)
+        tv = None
+        if settings.tv_host:
+            tv = WebOsTv(settings.tv_host, settings.tv_state_path, settings.tv_mac)
+        handler = CommandHandler(repo, prices, settings.telegram_allowed_chat_ids, tv=tv)
         tg = TelegramClient(http, settings.telegram_bot_token)
 
         async def broadcast(text: str) -> None:

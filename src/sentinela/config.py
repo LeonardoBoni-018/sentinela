@@ -35,6 +35,9 @@ class Settings:
     api_host: str = "127.0.0.1"
     api_port: int = 8080
     log_level: str = "INFO"
+    tv_host: str = ""
+    tv_mac: str = ""
+    tv_state_path: Path = Path("data/tv.json")
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -49,4 +52,6 @@ class Settings:
             api_host=os.environ.get("API_HOST", "127.0.0.1"),
             api_port=_int("API_PORT", 8080),
             log_level=os.environ.get("LOG_LEVEL", "INFO").upper(),
+            tv_host=os.environ.get("TV_HOST", "").strip(),
+            tv_mac=os.environ.get("TV_MAC", "").strip(),
         )
