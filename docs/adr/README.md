@@ -7,3 +7,4 @@
 | [0003](0003-sqlite-sem-orm.md) | SQLite sem ORM | accepted | 2026-12-07 |
 | [0004](0004-api-oficial-mercado-livre.md) | API oficial do Mercado Livre em vez de scraping | accepted | 2026-12-07 |
 | [0005](0005-tv-por-infravermelho.md) | Controlar a TV pelo infravermelho do celular | accepted | 2026-12-08 |
+| [0006](0006-tv-pela-rede-webos.md) | Controlar a TV LG pela rede local (webOS) | accepted | 2026-12-08 |

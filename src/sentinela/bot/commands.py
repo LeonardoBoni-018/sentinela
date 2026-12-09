@@ -10,6 +10,7 @@ from sentinela.prices.mercadolivre import PriceFetchError
 from sentinela.prices.service import PriceService
 from sentinela.sensors.termux import transmit_ir
 from sentinela.storage.db import Repository
+from sentinela.tv.webos import WebOsTv
 
 HELP = """🛰️ Sentinela, comandos:
 /ping: verifica se estou vivo
@@ -17,7 +18,7 @@ HELP = """🛰️ Sentinela, comandos:
 /produtos: lista o que estou monitorando
 /remover <id>: para de monitorar
 /status: sensores do celular (bateria, energia)
-/tv <ação> [vezes]: controla a TV por infravermelho"""
+/tv <ação> [vezes]: controla a TV"""
 
 TV_USAGE = f"Uso: /tv <{' | '.join(LG_COMMANDS)}> [vezes, até 20, só volume e canal]"
 
@@ -37,7 +38,9 @@ class CommandHandler:
         prices: PriceService,
         allowed: frozenset[int],
         transmit: Callable[[int, list[int]], bool | None] = transmit_ir,
+        tv: WebOsTv | None = None,
     ) -> None:
+        self._tv_network = tv
         self._transmit = transmit
         self._repo = repo
         self._prices = prices
@@ -72,6 +75,8 @@ class CommandHandler:
 
     async def _tv(self, args: list[str]) -> str:
         action = args[0].lower() if args else ""
+        if self._tv_network is not None:
+            return await self._tv_network.execute(action, args[1:])
         count = args[1] if len(args) > 1 else "1"
         if action not in LG_COMMANDS or not count.isdecimal() or not 1 <= int(count) <= 20:
             return TV_USAGE
