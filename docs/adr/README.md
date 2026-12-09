@@ -6,3 +6,4 @@
 | [0002](0002-telegram-long-polling.md) | Telegram com long polling via httpx | accepted | 2026-12-07 |
 | [0003](0003-sqlite-sem-orm.md) | SQLite sem ORM | accepted | 2026-12-07 |
 | [0004](0004-api-oficial-mercado-livre.md) | API oficial do Mercado Livre em vez de scraping | accepted | 2026-12-07 |
+| [0005](0005-tv-por-infravermelho.md) | Controlar a TV pelo infravermelho do celular | accepted | 2026-12-08 |

@@ -37,6 +37,19 @@ def _run_json(cmd: list[str], timeout: float = 15) -> Any:
     return json.loads(out.stdout)
 
 
+def transmit_ir(frequency: int, pattern: list[int]) -> bool | None:
+    """Emite um sinal infravermelho. None fora do Termux; False se o envio falhar."""
+    if not is_termux():
+        return None
+    cmd = ["termux-infrared-transmit", "-f", str(frequency), ",".join(map(str, pattern))]
+    try:
+        subprocess.run(cmd, capture_output=True, text=True, timeout=15, check=True)
+    except (subprocess.SubprocessError, OSError) as exc:
+        log.warning("Envio infravermelho falhou: %s", type(exc).__name__)
+        return False
+    return True
+
+
 def parse_battery(data: dict[str, Any]) -> BatteryStatus:
     plugged = str(data.get("plugged", "UNPLUGGED")).upper()
     return BatteryStatus(

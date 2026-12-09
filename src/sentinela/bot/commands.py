@@ -2,8 +2,13 @@
 
 from __future__ import annotations
 
+import asyncio
+from collections.abc import Callable
+
+from sentinela.ir.lg import ADDRESS, FREQUENCY_HZ, LG_COMMANDS, REPEATABLE, nec_pattern
 from sentinela.prices.mercadolivre import PriceFetchError
 from sentinela.prices.service import PriceService
+from sentinela.sensors.termux import transmit_ir
 from sentinela.storage.db import Repository
 
 HELP = """🛰️ Sentinela, comandos:
@@ -11,7 +16,10 @@ HELP = """🛰️ Sentinela, comandos:
 /monitorar <link> [preço-alvo]: acompanha um produto do Mercado Livre
 /produtos: lista o que estou monitorando
 /remover <id>: para de monitorar
-/status: sensores do celular (bateria, energia)"""
+/status: sensores do celular (bateria, energia)
+/tv <ação> [vezes]: controla a TV por infravermelho"""
+
+TV_USAGE = f"Uso: /tv <{' | '.join(LG_COMMANDS)}> [vezes, até 20, só volume e canal]"
 
 
 def parse_brl(text: str) -> float:
@@ -23,7 +31,14 @@ def parse_brl(text: str) -> float:
 
 
 class CommandHandler:
-    def __init__(self, repo: Repository, prices: PriceService, allowed: frozenset[int]) -> None:
+    def __init__(
+        self,
+        repo: Repository,
+        prices: PriceService,
+        allowed: frozenset[int],
+        transmit: Callable[[int, list[int]], bool | None] = transmit_ir,
+    ) -> None:
+        self._transmit = transmit
         self._repo = repo
         self._prices = prices
         self._allowed = allowed
@@ -51,7 +66,27 @@ class CommandHandler:
             return self._remove(chat_id, args)
         if cmd == "/status":
             return self._status()
+        if cmd == "/tv":
+            return await self._tv(args)
         return "Comando desconhecido. Use /ajuda."
+
+    async def _tv(self, args: list[str]) -> str:
+        action = args[0].lower() if args else ""
+        count = args[1] if len(args) > 1 else "1"
+        if action not in LG_COMMANDS or not count.isdecimal() or not 1 <= int(count) <= 20:
+            return TV_USAGE
+        times = int(count)
+        if times > 1 and action not in REPEATABLE:
+            return TV_USAGE
+        pattern = nec_pattern(ADDRESS, LG_COMMANDS[action])
+        for _ in range(times):
+            sent = await asyncio.to_thread(self._transmit, FREQUENCY_HZ, pattern)
+            if sent is None:
+                return "📺 O controle da TV só funciona no celular."
+            if not sent:
+                return "❌ Não consegui enviar o sinal infravermelho."
+        suffix = f" ({times}x)" if times > 1 else ""
+        return f"📺 Enviado: {action}{suffix}."
 
     async def _track(self, chat_id: int, args: list[str]) -> str:
         if not args:
