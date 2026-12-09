@@ -11,6 +11,7 @@ import httpx
 from sentinela.bot.commands import CommandHandler
 from sentinela.bot.telegram import TelegramClient
 from sentinela.config import Settings, load_dotenv
+from sentinela.logs import configure_logging
 from sentinela.prices.mercadolivre import MercadoLivreClient
 from sentinela.prices.service import PriceService
 from sentinela.sensors.monitor import SensorMonitor
@@ -74,9 +75,9 @@ async def run(settings: Settings) -> None:
 def main() -> None:
     load_dotenv()
     settings = Settings.from_env()
-    logging.basicConfig(
-        level=settings.log_level, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
-    )
+    configure_logging(settings.log_level, [settings.telegram_bot_token, settings.meli_access_token])
     if not settings.telegram_bot_token:
         raise SystemExit("Defina TELEGRAM_BOT_TOKEN no .env (veja .env.example).")
+    if not settings.telegram_allowed_chat_ids:
+        log.warning("TELEGRAM_ALLOWED_CHAT_IDS vazio: ninguém pode usar o bot. Mande /ping a ele.")
     asyncio.run(run(settings))

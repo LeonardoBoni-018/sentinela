@@ -71,3 +71,9 @@ async def test_servico_continua_se_uma_loja_falha(
 
     fake_source.fetch = boom  # type: ignore[method-assign,assignment]
     assert await service.check_all() == []
+
+
+async def test_lista_vazia_nao_autoriza_ninguem(repo: Repository, fake_source: FakeSource) -> None:
+    handler = CommandHandler(repo, PriceService(repo, fake_source), allowed=frozenset())
+    reply = await handler.handle(7, "/ping")
+    assert reply == "⛔ Chat não autorizado. Seu chat_id é 7."

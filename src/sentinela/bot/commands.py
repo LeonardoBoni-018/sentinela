@@ -29,7 +29,7 @@ class CommandHandler:
         self._allowed = allowed
 
     def is_allowed(self, chat_id: int) -> bool:
-        return not self._allowed or chat_id in self._allowed
+        return chat_id in self._allowed
 
     async def handle(self, chat_id: int, text: str) -> str | None:
         if not text.startswith("/"):
