@@ -7,11 +7,14 @@ permitindo desenvolver e testar sem o aparelho.
 from __future__ import annotations
 
 import json
+import logging
 import os
 import shutil
 import subprocess
 from dataclasses import dataclass
 from typing import Any
+
+log = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -47,4 +50,8 @@ def parse_battery(data: dict[str, Any]) -> BatteryStatus:
 def read_battery() -> BatteryStatus | None:
     if not is_termux():
         return None
-    return parse_battery(_run_json(["termux-battery-status"]))
+    try:
+        return parse_battery(_run_json(["termux-battery-status"]))
+    except (subprocess.SubprocessError, OSError, ValueError, KeyError) as exc:
+        log.warning("Leitura da bateria falhou: %s", exc)
+        return None
